@@ -1,0 +1,139 @@
+/* A decision in the field. The plan stays readable without canvas or animation. */
+.role-expertise .role-hero .role-intro{max-width:45em;text-wrap:pretty}
+.role-expertise .field-study {
+  --conflict:#a5410e;
+  --mark:#e5942e;
+  display:grid;
+  grid-template-areas:"map question" "map decision";
+  grid-template-rows:auto auto;
+  row-gap:0;
+  align-items:stretch;
+  padding:clamp(28px,2.7vw,50px) 0 clamp(40px,4vw,70px);
+}
+[data-appearance=dark] .field-study{--conflict:#ffbd75;--mark:#ffc16f}
+.season-map{grid-area:map;align-self:center;position:relative;margin:0;color:var(--study-tone)}
+.land,.landscape{display:block;width:100%;height:auto}
+.landscape{position:absolute;top:0;left:0;pointer-events:none}
+.season-map.ready .land{visibility:hidden}
+.season-map .shared-shift{color:var(--mark)}
+.field-study:has([value="17"]:checked) .shared-shift{color:var(--study-tone)}
+.map-key{position:absolute;top:4%;inset-inline:0;display:flex;justify-content:space-between;padding-inline:6%;font-weight:550;letter-spacing:-.02em;color:var(--study-copy);font-size:clamp(14px,1.2vw,20px)}
+.map-key span{display:grid;justify-items:center;gap:8px}
+.map-key span::after{content:"";width:1px;height:clamp(18px,2.4vw,40px);background:var(--study-line)}
+.work-week{
+  display:grid;position:relative;grid-template-columns:4.7em repeat(6,minmax(0,1fr));
+  grid-template-rows:repeat(3,1fr);align-items:center;text-align:center;
+  font-variant-numeric:tabular-nums;letter-spacing:-.015em;font-size:clamp(14px,1.25vw,19px);
+  color:var(--study-copy);margin:clamp(10px,1.15vw,19px) 3% 0;line-height:2.05;
+}
+.work-week span:nth-of-type(n+7){line-height:2.05}
+.work-week span:is(:first-child,:nth-of-type(8),:nth-of-type(9)){text-align:left;color:var(--study-ink);font-weight:500}
+.work-week i{align-self:stretch;border-left:1px solid var(--study-line);position:relative}
+.work-week i:nth-of-type(6n){border-right:1px solid var(--study-line)}
+.work-week b{position:absolute;grid-column:2/8;left:0;top:25%;width:50%;height:50%;border-radius:3px;
+  background:repeating-linear-gradient(90deg,transparent 0 calc(33.333% - 2px),var(--study-ink) calc(33.333% - 2px) 33.333%),var(--study-tone)}
+.work-week .work-a{grid-row:2/3}
+.work-week .work-b{grid-row:3/4;transform:translateX(66.6667%);transition:transform .7s cubic-bezier(.22,.62,.2,1)}
+.work-week .work-b::before{content:"";position:absolute;inset:0 calc(66.6667% + 2px) 0 0;border-radius:3px 0 0 3px;background:repeating-linear-gradient(-55deg,var(--mark) 0 5px,transparent 5px 7px),var(--conflict);transition:opacity .32s}
+.work-week .overbook{background:color-mix(in srgb,var(--mark) 14%,transparent);transition:background .3s,color .3s}
+.work-week span.overbook{color:var(--conflict);font-weight:600;border-radius:5px 5px 0 0}
+.field-study:has([value="17"]:checked) .work-b{transform:translateX(100%)}
+.field-study:has([value="17"]:checked) .work-b::before{opacity:0}
+.field-study:has([value="17"]:checked) .overbook{background:transparent;color:inherit;font-weight:inherit}
+.season-question{grid-area:question;align-self:end}
+.season-question p:last-child,.season-verdict p{max-width:32em;font-size:clamp(17px,1.41vw,21px);line-height:1.43;letter-spacing:-.018em;color:var(--study-copy);text-wrap:pretty}
+.field-study .season-question h2{margin-bottom:.4em;max-width:18em}
+.season-decision{grid-area:decision}
+.season-pick{border:0;margin:clamp(15px,1.6vw,27px) 0 0;padding:0;min-width:0;font:500 clamp(15px,1.24vw,19px)/1.3 var(--font-display)}
+.season-pick legend{padding:0;letter-spacing:-.022em}
+.season-pick label{display:inline-flex;align-items:center;gap:.45em;min-height:44px;margin-right:1.45em;cursor:pointer;font-size:1.07em}
+.season-pick input{margin:0;appearance:none;width:1em;height:1em;cursor:pointer;border:1px solid currentColor;border-radius:50%;color:var(--study-copy);background:none}
+.season-pick input:checked{border-color:currentColor;color:var(--study-tone);background:radial-gradient(circle closest-side,currentColor 60%,transparent 65%)}
+.season-pick label:has(:checked),.season-pick label:hover{color:var(--study-tone)}
+.season-pick label:has(:focus-visible){outline:2px solid var(--study-tone);outline-offset:3px}
+.season-verdict{display:grid;grid-template-columns:minmax(0,1fr);border-top:1px solid var(--study-line);padding-top:clamp(14px,1.25vw,20px);margin-top:5px}
+.season-verdict > div{grid-area:1/1}
+.season-verdict h3{font-size:clamp(22px,1.9vw,30px);margin-bottom:.36em;color:var(--study-tone);letter-spacing:-.03em}
+.season-verdict .clash h3{color:var(--conflict)}
+.season-verdict > div{visibility:hidden;animation:none}
+.field-study:not(:has([name="rain"]:checked)):not(:has([value="17"]:checked)) .clash,
+.field-study:not(:has([name="rain"]:checked)):has([value="17"]:checked) .clear,
+.field-study:has([name="rain"]:checked):not(:has([value="17"]:checked)) .wet-short,
+.field-study:has([name="rain"]:checked):has([value="17"]:checked) .wet-long{visibility:visible;animation:role-in .42s ease}
+.season-verdict :is(.wet-short,.wet-long) h3{color:var(--conflict)}
+.rain-pick{cursor:pointer;display:flex;align-items:center;gap:.55em;min-height:40px;width:fit-content;color:var(--study-copy);font-size:clamp(15px,1.18vw,18px);line-height:1.28;letter-spacing:-.018em}
+.rain-pick input{margin:0;accent-color:#087163;flex:none;width:1.08em;height:1.08em}
+.rain-pick:hover,.rain-pick:has(:checked){color:var(--study-ink)}
+.rain-pick:has(:focus-visible){outline:2px solid var(--study-tone);outline-offset:3px}
+.work-week .rain-stop{grid-column:5/6;grid-row:3/4;width:calc(100% - 2px);opacity:0;background:repeating-linear-gradient(-55deg,var(--conflict) 0 3px,var(--mark) 3px 6px);transition:opacity .28s}
+.field-study:has([name="rain"]:checked) .rain-stop{opacity:1}
+.field-study:has([name="rain"]:checked) .rain-day{color:var(--conflict);background:color-mix(in srgb,var(--mark) 14%,transparent);border-radius:5px;font-weight:600}
+.field-study:has([name="rain"]:checked):not(:has([value="17"]:checked)) .wet-shift,
+.field-study:has([name="rain"]:checked):has([value="17"]:checked) .shared-shift{color:var(--mark)}
+.decision-rule{background:#e8f4ef;color:#112d27}
+.decision-rule .container{display:grid;grid-template-columns:41% 1fr;gap:8%;align-items:start;padding-block:clamp(40px,6.6vw,105px)}
+.decision-rule h2{font:550 clamp(32px,3.8vw,60px)/1.07 var(--font-display);letter-spacing:-.047em;text-wrap:balance;margin:0}
+.decision-rule p{margin:0;max-width:34em;font-size:clamp(18px,1.54vw,24px);line-height:1.45;letter-spacing:-.02em;text-wrap:pretty}
+.decision-rule p+p{margin-top:1em}
+#scope,#contact{scroll-margin-top:74px}
+@media(max-width:800px){
+ .role-expertise .field-study{grid-template-areas:"question" "map" "decision";grid-template-rows:auto auto auto;gap:17px}
+ .role-expertise .role-hero .role-intro{font-size:17px;line-height:1.38}
+ .role-expertise .role-hero .role-inner{padding-bottom:21px}
+ .season-map{width:min(100%,480px);justify-self:center}
+ .work-week{line-height:1.9;margin:6px 0 0}
+ .season-pick{margin-top:0}
+ .rain-pick{margin-bottom:10px}
+ .map-key{top:0;font-size:13px}
+ .decision-rule .container{display:block}
+ .decision-rule h2{margin-bottom:.68em;text-wrap:pretty}
+ .decision-rule p{font-size:17px}
+}
+@media(max-width:520px){
+ .role-expertise .field-study{padding-top:18px}
+ .role-expertise .role-hero .role-inner{padding-top:84px}
+ .role-expertise .role-hero .page-role{margin:20px 0 11px}
+ .season-question p:last-child,.season-verdict p{font-size:16px}
+ .work-week{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){
+ .work-week .work-b,.work-week .work-b::before,.work-week .overbook{transition:none}
+ #sowing .season-verdict > div{animation:none}
+ .work-week .rain-stop{transition:none}
+}
+@media (forced-colors:active){
+ .season-pick input{appearance:auto}
+ .season-verdict h3{color:CanvasText}
+ .work-week b{background:CanvasText}
+}
+/* Keep the schedule and its interpretation together on laptop screens. */
+@media(min-width:801px){
+ .role-expertise .role-hero .role-inner{position:relative;--top-pad:clamp(92px,11.8svh,133px);padding:var(--top-pad) 0 clamp(19px,2.7svh,34px)}
+ .role-expertise .role-hero .page-role{margin:clamp(18px,2.65svh,35px) 0 clamp(10px,1.8svh,24px);font-size:min(7.5vw,10.6svh,110px)}
+ .role-expertise .role-hero .role-intro{font-size:clamp(18px,min(1.5vw,2.42svh),24px);max-width:42em}
+ .role-expertise .field-study{padding:clamp(18px,2.75svh,36px) 0 clamp(26px,4svh,52px)}
+ .role-expertise .field-study h2{font-size:clamp(30px,min(2.84vw,4.55svh),46px)}
+ .season-question p:last-child,.season-verdict p{font-size:clamp(17px,min(1.37vw,2.25svh),21px)}
+ .season-pick{margin-top:clamp(9px,1.5svh,20px)}
+ .season-pick label{min-height:42px}
+ .rain-pick{min-height:36px;margin:-2px 0 7px}
+ .season-verdict{margin-top:0;padding-top:clamp(12px,1.75svh,19px)}
+ .season-map{width:min(100%,74svh);justify-self:center}
+}
+@media(min-width:940px){
+ .season-pick legend{float:left;line-height:42px;margin-right:1.28em}
+ .season-pick label{margin-right:1.1em}
+ .season-pick label:last-child{margin-right:0}
+}
+@media(min-width:801px) and (max-height:780px){
+ .role-expertise .role-hero .role-inner{padding-bottom:16px}
+ .role-expertise .role-hero .page-role{margin:15px 0 10px;font-size:min(7vw,9.25svh)}
+ .role-expertise .field-study{padding-top:16px}
+ .season-question p:last-child,.season-verdict p{font-size:17px}
+}
+@media(max-width:600px){
+ .role-expertise .role-hero .role-inner{position:relative}
+ .role-back{font-size:14px}
+}
+.season-pick label:has(:focus-visible),.rain-pick:has(:focus-visible){outline:none}
+.season-pick input:focus-visible,.rain-pick input:focus-visible{outline:2px solid var(--study-tone);outline-offset:3px}

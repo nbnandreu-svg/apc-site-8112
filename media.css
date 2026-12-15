@@ -71,6 +71,7 @@
 .press-prose p:first-child {font-size:1.22em;line-height:1.42;letter-spacing:-.025em;color:#fff}
 .press-prose p,.press-prose ul {margin:0 0 1.15em}
 .press-prose p:last-child {margin:0}
+.press-prose h2 {margin:1.55em 0 .65em;scroll-margin-top:110px;font:550 clamp(26px,2.4vw,36px)/1.14 var(--font-display);letter-spacing:-.035em;text-wrap:pretty}
 .press-prose ul {padding-left:1.25em;list-style:disc}
 .press-prose li {list-style:disc;margin:.4em 0}
 .press-prose li::marker {color:var(--press-color)}

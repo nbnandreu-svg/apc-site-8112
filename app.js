@@ -126,13 +126,13 @@
     gov: {
       label: "Государство",
       orgPh: "Название ведомства",
-      msgPh: "Какой сервис нужен вашему ведомству или региону?",
+      msgPh: "Какую задачу нужно решить вашему ведомству или региону?",
       defaultTopic: "Государственные системы"
     },
     partner: {
       label: "Партнер",
       orgPh: "Название компании или вуза",
-      msgPh: "В чем вы видите возможность для сотрудничества?",
+      msgPh: "Что вы предлагаете сделать вместе?",
       defaultTopic: "Партнерство"
     }
   };
@@ -181,6 +181,12 @@
     "Химическая промышленность": ["Системная интеграция", "Нужно связать производственный учет с системой склада."]
   };
   const topicExamples = {
+    "Отраслевая экспертиза": "Что вы хотите выяснить или изменить?",
+    "Анализ производства": "Хотим понять, почему выросли затраты на гектар.",
+    "Анализ рынков": "Хотим сравнить спрос на нашу продукцию в нескольких странах.",
+    "Обучение специалистов": "Хотим провести занятия на тренажерах АгроАкадемии.",
+    "Стратегия цифровизации": "Хотим определить, какие задачи хозяйства решать в первую очередь.",
+    "Подбор и оценка программ": "Нужно сравнить программы для производственного учета.",
     "Заказная разработка": "Хотим перенести учет из старой программы в веб-приложение.",
     "Системная интеграция": "Хотим связать складскую программу с 1С.",
     "Импортозамещение": "Ищем российскую замену программе складского учета.",
@@ -194,7 +200,7 @@
     const example = industryExamples[formIndustryInput.value];
     const topic = formTopicInput.value;
     const role = document.querySelector(".role-tab.is-active")?.dataset.role || "business";
-    leadMsgInput.placeholder = example && (!topic || topic === example[0])
+    leadMsgInput.placeholder = example && topic === example[0]
       ? example[1] : topicExamples[topic] || ROLE_CONFIG[role].msgPh;
   }
   formIndustryInput?.addEventListener("change", updateExample);
@@ -211,12 +217,99 @@
   });
 
   /* --------------------------------------------------------------------------
-     7. MOBILE MENU
+     7. HEADER NAVIGATION
      -------------------------------------------------------------------------- */
   const burgerBtn = document.getElementById("burgerBtn");
   const mobileMenu = document.getElementById("mobileMenu");
+  const desktop = matchMedia("(min-width:901px)");
+  const aboutLink = header?.querySelector('.main-nav a[href="about.html"]');
+  const mobileAbout = mobileMenu?.querySelector('a[href="about.html"]');
 
-  matchMedia("(min-width:901px)").addEventListener("change",()=>closeMobileMenu());
+  if (aboutLink) {
+    const company = document.createElement("div");
+    company.className = "company-nav";
+    aboutLink.before(company);
+    company.append(aboutLink);
+
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "company-toggle";
+    toggle.setAttribute("aria-label", "Разделы о компании");
+    toggle.setAttribute("aria-expanded", "false");
+    const links = document.createElement("div");
+    links.id = "companyLinks";
+    links.className = "company-links";
+    links.hidden = true;
+    toggle.setAttribute("aria-controls", links.id);
+    company.append(toggle, links);
+
+    const pages = [
+      ["integrator.html", "ИТ-интегратор"],
+      ["expertise.html", "Центр компетенций"]
+    ];
+    for (const [href, label] of pages) {
+      const link = document.createElement("a");
+      link.href = href;
+      link.textContent = label;
+      const current = link.pathname === location.pathname;
+      const inSection = href === "expertise.html" && location.pathname.endsWith("/expertise-sowing.html");
+      if (current || inSection) {
+        link.classList.add("is-current");
+        link.setAttribute("aria-current", current ? "page" : "location");
+        company.classList.add("has-current");
+      }
+      links.append(link);
+    }
+    if (mobileAbout) {
+      const mobileLinks = links.cloneNode(true);
+      mobileLinks.removeAttribute("id");
+      mobileLinks.hidden = false;
+      mobileLinks.className = "mobile-company-links";
+      for (const link of mobileLinks.children) link.classList.add("mobile-link");
+      mobileAbout.after(mobileLinks);
+    }
+
+    let hoverTimer;
+    let preview = false;
+    function showLinks(open, hover = false) {
+      clearTimeout(hoverTimer);
+      preview = hover;
+      links.hidden = !open;
+      toggle.setAttribute("aria-expanded", String(open));
+    }
+    company.addEventListener("pointerenter", event => {
+      if (event.pointerType !== "mouse") return;
+      clearTimeout(hoverTimer);
+      if (links.hidden) hoverTimer = setTimeout(() => showLinks(true, true), 120);
+    });
+    company.addEventListener("pointerleave", () => {
+      clearTimeout(hoverTimer);
+      if (preview && !links.contains(document.activeElement)) {
+        hoverTimer = setTimeout(() => showLinks(false), 160);
+      }
+    });
+    toggle.addEventListener("click", () => showLinks(links.hidden || preview));
+    toggle.addEventListener("keydown", event => {
+      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+      event.preventDefault();
+      showLinks(true);
+      (event.key === "ArrowDown" ? links.firstElementChild : links.lastElementChild).focus();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key !== "Escape" || links.hidden) return;
+      showLinks(false);
+      if (company.contains(document.activeElement)) toggle.focus();
+    });
+    company.addEventListener("focusout", event => {
+      if (!company.contains(event.relatedTarget)) showLinks(false);
+    });
+    document.addEventListener("click", event => {
+      if (!company.contains(event.target) || event.target.closest("a")) showLinks(false);
+    });
+    desktop.addEventListener("change", () => showLinks(false));
+  }
+
+  desktop.addEventListener("change", closeMobileMenu);
   function closeMobileMenu() {
     if (!mobileMenu || !burgerBtn) return;
     mobileMenu.classList.remove("is-open");
@@ -225,9 +318,11 @@
   }
 
   if (burgerBtn && mobileMenu) {
+    burgerBtn.setAttribute("aria-controls", mobileMenu.id);
     burgerBtn.addEventListener("click", () => {
       const open = !mobileMenu.classList.contains("is-open");
       mobileMenu.classList.toggle("is-open", open);
+      if (open) mobileMenu.scrollTop = 0;
       mobileMenu.setAttribute("aria-hidden", String(!open));
       burgerBtn.setAttribute("aria-expanded", String(open));burgerBtn.setAttribute("aria-label",open?"Закрыть меню":"Открыть меню");
     });
@@ -370,7 +465,7 @@
   }
   // Contextual calls near the start of the page open the same form in a side panel.
   // Keeping the original node preserves edits, role selection and field validation.
-  const panelLinks = '.site-header .btn-header, .mobile-menu .mobile-cta, #heroSection a, #scale a, #industries a';
+  const panelLinks = '.site-header .btn-header, .mobile-menu .mobile-cta, #heroSection a, #scale a, #industries a, .task-invite a';
   const drawer = document.createElement('dialog');
   drawer.id = 'leadDrawer';
   drawer.setAttribute('aria-labelledby', 'leadDrawerTitle');
@@ -384,7 +479,7 @@
     if (drawer.open || !leadForm) return;
     opener = link.closest('.mobile-menu') ? burgerBtn : link;
     closeMobileMenu();
-    drawer.querySelector('h2').textContent = link.dataset.industry ? 'Обсудить задачу' : 'Обсудить проект';
+    drawer.querySelector('h2').textContent = link.dataset.industry || link.closest('.task-invite') ? 'Обсудить задачу' : 'Обсудить проект';
     leadForm.before(marker);
     drawer.firstElementChild.append(leadForm);
     drawer.showModal();

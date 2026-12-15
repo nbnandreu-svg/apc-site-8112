@@ -25,6 +25,8 @@
   const topicOK = (item,t) => t === 'all' || item.dataset.topics.split(' ').includes(t);
   const dateOK = (item,m) => !m || item.querySelector('time').dateTime.startsWith(m);
   const matches = (t,m) => items.some(item => topicOK(item,t) && dateOK(item,m));
+  const pluralRules = new Intl.PluralRules('ru');
+  const pluralForms = { one: 'публикация', few: 'публикации', many: 'публикаций', other: 'публикации' };
   function display() {
     const active = links.find(a => a.dataset.topic === topicKey()) || links[0];
     const topic = active.dataset.topic;
@@ -61,7 +63,7 @@
         else if (i%4 === 1 || i%4 === 2) card.classList.add('press-compact');
       });
     }
-    document.querySelector('.press-live').textContent = active.textContent + '. Публикаций ' + count;
+    document.querySelector('.press-live').textContent = active.textContent + '. ' + count + ' ' + pluralForms[pluralRules.select(count)];
   }
   const go = href => {
     if (location.protocol==='file:') { location.href=href; return; }

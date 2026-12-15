@@ -82,12 +82,11 @@
       }
     }
     if(!page)return;
-    const photos=[...document.querySelectorAll(".role-photo")];
     const video=document.querySelector(".joint video");
     function playVisible(){
       if(!video)return;
       const rect=video.getBoundingClientRect();
-      if(motion.matches && !document.hidden && rect.height && rect.top < innerHeight && rect.bottom>0) video.play().catch(()=>{});
+      if(motion.matches && !video.closest('[hidden]') && !document.hidden && rect.height && rect.top < innerHeight && rect.bottom>0) video.play().catch(()=>{});
       else video.pause();
     }
     if(video){
@@ -98,17 +97,19 @@
     for(const list of page.parentElement.querySelectorAll(".sample-choices,.joint-tabs")){
       const choices=[...list.querySelectorAll('[role="tab"]')];
       const sample=list.classList.contains("sample-choices");
-      function activate(n){
+      function activate(n, automatic=false){
         choices.forEach((b,i)=>{
           const chosen=n===i;
           b.tabIndex=chosen?0:-1;
           b.setAttribute("aria-selected",String(chosen));
           document.getElementById(b.getAttribute("aria-controls")).hidden=!chosen;
-          if(sample && photos.length>1)photos[i].classList.toggle("current",chosen);
         });
-        if(sample)list.style.setProperty("--step",n);
-        else playVisible();
+        if(sample){
+          list.style.setProperty("--step",n);
+          list.dispatchEvent(new CustomEvent("stagechange",{detail:{index:n, automatic}}));
+        } else playVisible();
       }
+      if(sample)list.addEventListener("showstage",e=>activate(e.detail,true));
       const vertical=()=>getComputedStyle(list).flexDirection==="column";
       choices.forEach((button,n)=>{
         button.addEventListener("click",()=>activate(n));

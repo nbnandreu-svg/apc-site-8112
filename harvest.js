@@ -87,7 +87,15 @@ function draw(){
   const travel=Math.max(0,visibleHeight-heroRect.bottom);
   const raw=clamp(travel/Math.max(1,visibleHeight*.93),0,1);
   if (progress<0 || reduce.matches || -heroRect.top>heroRect.height*1.35) progress=raw;
-  else progress+=(raw-progress)*(1-Math.exp(-dt*12.5));
+  else {
+    // Keep fine trackpad movement responsive but let the fragments travel
+    // across a large wheel step, even on a busy first frame after a pause.
+    const frame=Math.min(.06,dt);
+    const pull=(raw-progress)*(1-Math.exp(-frame*8));
+    // On a whole-screen jump the source may already be out of view.
+    // Start in flight rather than leaving the destination empty.
+    progress=clamp(progress+clamp(pull,-frame*1.6,frame*1.36),raw-.63,raw+.72);
+  }
   if(Math.abs(raw-progress)<.002)progress=raw;
   const p=reduce.matches?0:progress;
   const done=progress>=1;
@@ -138,7 +146,10 @@ function draw(){
   const show=control.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
   control.style.opacity=show?'1':String(1-fading);
   control.style.visibility=!show&&fading===1?'hidden':'';
-  const centerY=cy+(reduce.matches?0:travel*.62*(1-p*.34));
+  // Keep the solid weave on the hero side of the seam during a fast
+  // swipe. Only fragments should still fly over the map as it arrives.
+  const carry=Math.min(travel,visibleHeight*(p+.08));
+  const centerY=cy+(reduce.matches?0:carry*.62*(1-p*.34));
   const drift=reduce.matches?0:.24*Math.sin(time*.49);
   // Settle into a nearly frontal view so the three strokes line up.
   const mark=kind==='threads'?1-f:0;
