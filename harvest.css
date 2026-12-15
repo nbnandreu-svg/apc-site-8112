@@ -1,0 +1,99 @@
+.harvest {
+  position:relative;display:grid;align-items:center;min-height:max(635px,100svh);
+  background:radial-gradient(ellipse 42% 65% at 75% 50%,#07312f 0%,#041b1f 36%,transparent 84%),
+    linear-gradient(170deg,#030708 0%,#030607 62%,var(--bg-dark) 98%);
+  color:var(--ink-light);overflow:hidden;
+}
+[data-appearance=light] .harvest {
+  background:radial-gradient(ellipse 42% 62% at 75% 50%,#c7e9e3,#e7f6f3 60%,transparent 93%),var(--paper);
+}
+.harvest-intro {padding-block:125px 98px;pointer-events:none}
+.harvest-text {position:relative;width:51%;z-index:4;pointer-events:auto}
+.harvest h1 {
+  font:545 clamp(42px,4.52vw,68px)/1.07 var(--font-display);
+  letter-spacing:-.06em;white-space:nowrap;margin:0;
+}
+.harvest h1 .text-mint {font-weight:inherit}
+#heroSection .hero-lead {
+  font:400 clamp(17px,1.35vw,21px)/1.5 var(--font-body);
+  letter-spacing:-.016em;color:var(--ink-light-muted);max-width:27em;
+  margin:clamp(22px,2.4vw,36px) 0 0;opacity:1;transform:none;animation:none;
+}
+#heroSection .hero-actions {
+  animation:none;transform:none;opacity:1;display:flex;align-items:center;gap:12px;
+  margin:clamp(25px,2.8vw,40px) 0 0;flex-direction:row;
+}
+#heroSection .hero-actions a {width:auto;white-space:nowrap}
+.harvest .scroll-cue {
+  position:absolute;bottom:40px;pointer-events:auto;z-index:4;animation:none;opacity:1;
+  color:var(--ink-light-muted);
+}
+.sculpture {position:absolute;inset:76px 0 0 51%;z-index:3;touch-action:pan-y;cursor:grab}
+.sculpture:active {cursor:grabbing}
+.sculpture:focus-visible {outline:2px solid var(--mint);outline-offset:-10px;border-radius:22px}
+.morph {
+  position:absolute;left:50%;bottom:32px;transform:translateX(-50%);
+  display:flex;align-items:center;padding:4px;
+  border:1px solid var(--border-dark-strong);border-radius:34px;
+  background:color-mix(in srgb,var(--bg-dark) 84%,transparent);
+}
+.morph[hidden] {display:none}
+.morph button {
+  font:500 14px/1.2 var(--font-display);padding:0 18px;height:40px;
+  cursor:pointer;color:var(--ink-light-muted);border:0;border-radius:26px;
+  background:transparent;transition:background .22s,color .22s;
+}
+.morph button:hover {color:var(--mint)}
+.morph button[aria-pressed=true] {background:var(--mint);color:var(--bg-dark)}
+.morph button:focus-visible {outline:2px solid currentColor;outline-offset:-4px}
+@media (max-width:970px){
+  .morph button {padding:0 clamp(10px,2.65vw,14px);font-size:13px}
+}
+@media (max-width:350px){
+  .morph button {padding:0 9px;font-size:12px}
+}
+#harvest-canvas {display:block;position:fixed;inset:0;pointer-events:none;width:100%;height:100lvh;z-index:2}
+#harvest-canvas[hidden] {display:none}
+#scale .atlas-land {opacity:var(--settled,1)}
+#scale .atlas-links {opacity:var(--linked,1)}
+#scale .bento-main {isolation:isolate}
+.harvest.still .sculpture {background:var(--frame) center / contain no-repeat}
+@media(min-width:1650px) {
+  .sculpture {left:calc(50% + 28px);width:min(48vw,810px)}
+}
+@media(min-width:901px) and (max-width:1100px){
+  .harvest h1 {font-size:4.56vw}
+  #heroSection .hero-lead {font-size:16px}
+}
+@media(max-width:900px) and (orientation:portrait),(max-width:730px){
+  .harvest {display:flex;flex-direction:column;min-height:100svh;
+    background:radial-gradient(ellipse 69% 34% at 52% 73%,#083232,#04181b 47%,transparent 92%),var(--bg-dark)}
+  [data-appearance=light] .harvest {background:radial-gradient(ellipse 65% 36% at 50% 70%,#c7e9e3,transparent 90%),var(--paper)}
+  .harvest-text {width:100%}
+  .harvest-intro {padding-block:calc(74px + 3.5svh) 0}
+  .harvest h1 {font-size:min(7.98vw,62px);letter-spacing:-.055em;line-height:1.07}
+  #heroSection .hero-lead {font-size:clamp(14px,3.8vw,18px);margin-top:16px;max-width:32em;line-height:1.42}
+  #heroSection .hero-actions {gap:8px;margin-top:20px;flex-wrap:wrap}
+  #heroSection .hero-actions a {font-size:clamp(12px,3.35vw,15px);height:44px;padding:0 4vw}
+  .sculpture {position:relative;inset:auto;flex:1;width:100%;min-height:clamp(295px,89vw,510px)}
+  .morph {bottom:13px}
+  .harvest .scroll-cue {display:none}
+}
+@media (min-width:731px) and (max-width:900px) and (orientation:landscape) {
+  .harvest h1 {font-size:4.55vw}
+  #heroSection .hero-lead {font-size:15px}
+  #heroSection .hero-actions a {font-size:13px;padding:0 16px}
+}
+@media(prefers-reduced-motion:reduce){.morph button{transition:none}}
+
+.sculpture.poster {cursor:pointer}
+@media(min-width:731px) and (max-height:620px) and (orientation:landscape){
+  .harvest {min-height:max(405px,100svh)}
+  .harvest-intro {padding-block:92px 34px}
+  .harvest .scroll-cue {display:none}
+  .harvest h1 {font-size:clamp(31px,min(4.5vw,9svh),58px)}
+  #heroSection .hero-actions {margin-top:16px}
+  #heroSection .hero-lead {margin-top:15px;font-size:clamp(14px,3.2svh,17px)}
+  .sculpture {top:max(76px,100% - 100svh + 76px)}
+  .morph {bottom:12px}
+}
