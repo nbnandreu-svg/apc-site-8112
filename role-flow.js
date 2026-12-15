@@ -1,4 +1,4 @@
-import { createFlight } from './role-flight.js';
+import { createFlight } from './role-flight.js?v=3';
 import { smooth } from './mark-paths.js';
 
 // A sheet of parallel streams folds into the illustration. Each square

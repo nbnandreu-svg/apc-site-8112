@@ -1,5 +1,5 @@
 import { resizeSurface } from './mark-paths.js';
-import { createWave } from './role-flow.js';
+import { createWave } from './role-flow.js?v=3';
 
 // The open book and the seedling share one coordinate system. The rows on
 // the pages start at the binding, where they meet the stem.
@@ -113,7 +113,7 @@ if (ctx) {
     visible = entry.isIntersecting;
     last = 0;
     request();
-  }, {rootMargin:'35% 0px 0px'}).observe(canvas.closest('.role-hero'));
+  }, {rootMargin:'35% 0px 0px'}).observe(canvas.closest('.role-inner'));
   new MutationObserver(request).observe(document.documentElement, {attributes:true, attributeFilter:['data-appearance']});
   reduced.addEventListener('change', request);
   document.addEventListener('visibilitychange', () => {last = 0; request()});

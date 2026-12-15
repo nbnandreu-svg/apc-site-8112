@@ -8,7 +8,9 @@ const mix = (a,b,t) => a+(b-a)*t;
 // overlay use different coordinate systems, but never different particles.
 export function createFlight(source, request) {
   const hero = source.closest('.role-hero');
-  const integrator = source.classList.contains('transfer-dots');
+  const sample = hero.querySelector('.sample');
+  const scene = sample ? hero : source.closest('.role-inner') || hero;
+  const overview = hero.querySelector('.centre-audiences h2');
   const overlay = document.createElement('canvas');
   overlay.className = 'role-flight';
   overlay.setAttribute('aria-hidden','true');
@@ -18,8 +20,8 @@ export function createFlight(source, request) {
   let title, shape, points = [], last = 0, progress = -1;
   let dst, origin, wall, scaleX, scaleY, scale, light, seam, count, carry, mobile;
   function findTitle() {
-    return small.matches ? hero.querySelector('.transfer-heading h2, .centre-audiences h2')
-                         : document.querySelector('#scope .scope-lead h2');
+    if (sample && small.matches) return sample.querySelector('.transfer-heading h2');
+    return overview || document.querySelector('#scope .scope-lead h2');
   }
   function reset() {
     overlay.remove();
@@ -46,7 +48,7 @@ export function createFlight(source, request) {
     return true;
   }
   function begin(w,h,day) {
-    const bounds = hero.getBoundingClientRect();
+    const bounds = scene.getBoundingClientRect();
     origin = source.getBoundingClientRect();
     dst = title.getBoundingClientRect();
     const vh = Math.min(innerHeight, bounds.height);
@@ -82,11 +84,12 @@ export function createFlight(source, request) {
     scale=Math.min(origin.width/25,origin.height/21);
     light=day;
     seam=bounds.bottom;
-    wall=integrator && !small.matches ? hero.querySelector('.sample').getBoundingClientRect() : null;
+    wall=!small.matches ? (sample || hero.querySelector('.role-intro')).getBoundingClientRect() : null;
     ctx.clearRect(0,0,overlay.clientWidth,overlay.clientHeight);
     const opacity = smooth(.78,.97,progress);
     // Keep a subtle impression of the heading legible on a paused scroll.
-    title.style.opacity=String(Math.max(mobile ? .55 : .24,1-smooth(.02,.23,progress),opacity));
+    const minInk = overview ? .68 : (mobile ? .55 : .24);
+    title.style.opacity=String(Math.max(minInk,1-smooth(.02,.23,progress),opacity));
     count=0;
     return progress;
   }
@@ -104,10 +107,6 @@ export function createFlight(source, request) {
       // Let the stream approach it from above, clear of the paragraph and tabs.
       py=mix(sy,ey,f) - fly*scale*(2.5+p.dy*2.35);
       px=mix(sx,ex,f) + fly*p.dx*scale*2.15;
-    } else if (!wall) {
-      // Keep the book's particles on the illustration side of the text.
-      const edge=origin.right+18;
-      px-=Math.max(0,px-edge)*(1-.12*p.trail);
     }
     if (wall) {
       // Bend the stream just below the description, before it flows left.
@@ -115,7 +114,8 @@ export function createFlight(source, request) {
       const band = dst.top-seam;
       const arc = smooth(0,.71,f);
       const rise = smooth(.56,1,f);
-      const lane = seam + band*(.08+.45*p.trail);
+      // On the centre page a second heading shares the row. Stay above it.
+      const lane = overview ? seam - scale*(1.15+p.trail) : seam + band*(.08+.45*p.trail);
       px = mix(sx,ex,smooth(.32,1,f)) + fly*(p.dx*scale*2.9+innerWidth*.038);
       py = mix(mix(sy,lane,arc),ey,rise) + fly*(p.dy*scale*1.6);
       const around = smooth(wall.right+innerWidth*.25,wall.right,px);
@@ -123,10 +123,10 @@ export function createFlight(source, request) {
       py = mix(py, lane + band*(p.dy*.15-.18)*fly,
         around*(1-near)*smooth(.07,.46,f));
     }
-    const arrived = smooth(.77,.98,progress);
+    const arrived = overview ? smooth(.63,.9,progress) : smooth(.77,.98,progress);
     const dotSize = mix(d*scaleX,mobile?1.08:1.75,f)*(1-.48*fly);
     ctx.globalAlpha = mix(alpha,.42+p.trail*.55,fly)*(1-arrived);
-    ctx.fillStyle = (py>=seam || light) && f>.05 ? (p.trail>.48?'#02695c':'#078477') : color;
+    ctx.fillStyle = ((!overview && py>=seam) || light) && f>.05 ? (p.trail>.48?'#02695c':'#078477') : color;
     ctx.fillRect(px-dotSize/2,py-dotSize/2,dotSize,dotSize);
   }
   window.addEventListener('scroll',request,{passive:true});
