@@ -4,7 +4,6 @@ import {fibreCanvas} from './fibre-canvas.js';
 import {resizeSurface} from './mark-paths.js';
 
 const hero=document.querySelector('.harvest'), stage=hero.querySelector('.sculpture');
-const control=stage.querySelector('.morph');
 let canvas=document.getElementById('harvest-canvas');
 const map=document.querySelector('#scale .atlas');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -12,28 +11,15 @@ const clamp=T.MathUtils.clamp;
 const light=()=>document.documentElement.dataset.appearance==='light';
 let raf=0,render,renderer,last=0,view=1,time=0,phase=1,spin=0,tilt=0,drag=null,turn=0;
 let progress=-1,cleared=false,lastTap=-10;
-const choices=Array.from(control.querySelectorAll('button'));
-const params=new URL(location.href).searchParams;
-const compare=params.get('compare')==='1';
-const param=compare?params.get('scene'):null;
-control.hidden=!compare;
-let chosen=choices.some(b=>b.dataset.scene===param)?param:'threads';
-let kind=chosen==='mark'?'threads':chosen,activate=null;
+let chosen='threads';
+let kind='threads',activate=null;
 const holdSeconds={threads:2,mark:8};
 const morphSeconds={mark:1.4,threads:1.65};
 let held=0;
-view=phase=chosen==='mark'?0:1;
-function select(next,updateURL=true){
+function select(next){
   chosen=next;
   held=0;
-  choices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scene===next)));
-  if(!compare){
-    stage.setAttribute('aria-label',next==='mark'?'Вернуть плетение':'Собрать плетение в знак Агропромцифры');
-  }else if(updateURL){
-    const url=new URL(location.href);
-    url.searchParams.set('scene',next);
-    history.replaceState(history.state,'',url);
-  }
+  stage.setAttribute('aria-label',next==='mark'?'Вернуть плетение':'Собрать плетение в знак Агропромцифры');
   turn=Math.round(spin/(Math.PI*2))*Math.PI*2;
   activate=null;
   request();
@@ -46,7 +32,7 @@ function fallback(){
   renderer=null;
   render=fibreCanvas(surface,request);
   if(render){resize();return;}
-  canvas.hidden=true;control.hidden=true;
+  canvas.hidden=true;
   stage.removeAttribute('tabindex');
   stage.removeAttribute('role');
   stage.removeAttribute('aria-label');
@@ -108,11 +94,9 @@ function draw(){
     else canvas.getContext('2d').clearRect(0,0,canvas.clientWidth,canvas.clientHeight);
     // At this point all particles belong to the map. Reset the invisible
     // source so scrolling back up rebuilds the weave without a visible cut.
-    if(!compare){
-      phase=view=1;
-      turn=spin=tilt=h=v=touch=heat=0;
-      select('threads',false);
-    }
+    phase=view=1;
+    turn=spin=tilt=h=v=touch=heat=0;
+    select('threads');
   }cleared=true;return;}
   cleared=false;
   if(!reduce.matches)time+=dt;
@@ -122,16 +106,16 @@ function draw(){
   // The dwell begins only after the previous transformation has finished.
   // Never run the cycle in the model picker or while the map is taking over.
   const atRest=chosen==='threads' ? phase===1 : phase===0;
-  if(!compare && !reduce.matches && atRest && !drag && raw<.035 && progress<.035 &&
+  if(!reduce.matches && atRest && !drag && raw<.035 && progress<.035 &&
      a.top+a.height*.5<innerHeight){
     held+=elapsed;
-    if(held>=holdSeconds[chosen])select(chosen==='threads'?'mark':'threads',false);
+    if(held>=holdSeconds[chosen])select(chosen==='threads'?'mark':'threads');
   }
   // Other pairs pass through the same sign as the original two-way morph.
   const changing=chosen!=='mark'&&chosen!==kind;
   if(changing && (phase===0||reduce.matches))kind=chosen;
   view=chosen===kind?1:0;
-  const step=!compare ? elapsed/morphSeconds[chosen] : dt*(changing?1.86:1.04);
+  const step=elapsed/morphSeconds[chosen];
   phase+=clamp(view-phase,-step,step);
   if(reduce.matches)phase=view;
   const f=phase*phase*(3-2*phase);
@@ -139,13 +123,9 @@ function draw(){
   const solid=kind!=='threads';
   const modelWidth=kind==='farm'?23.25:kind==='cells'?25.55:26.55;
   const modelHeight=kind==='farm'?19.4:kind==='cells'?22.4:23.9;
-  const space=a.height-(compare?80:32);
+  const space=a.height-32;
   const s=Math.min(a.width/(24.2+f*(modelWidth-24.2)),(space-8)/(21.4+f*(modelHeight-21.4)));
   const cx=a.left+a.width*.485,cy=a.top+space*.512;
-  const fading=clamp((p-.06)*5,0,1);
-  const show=control.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
-  control.style.opacity=show?'1':String(1-fading);
-  control.style.visibility=!show&&fading===1?'hidden':'';
   // Keep the solid weave on the hero side of the seam during a fast
   // swipe. Only fragments should still fly over the map as it arrives.
   const carry=Math.min(travel,visibleHeight*(p+.08));
@@ -167,29 +147,19 @@ function draw(){
   activate=null;
   if(!reduce.matches && (!flat||time-lastTap<1.75||progress!==raw||chosen!==kind))request();
 }
-if(!compare){
-  stage.setAttribute('role','button');
-  stage.tabIndex=0;
-  stage.addEventListener('keydown',e=>{
-    if(e.key!=='Enter'&&e.key!==' ')return;
-    e.preventDefault();
-    if(!e.repeat && render)select(chosen==='mark'?'threads':'mark');
-  });
-  // Assistive technology may dispatch a click without pointer events.
-  stage.addEventListener('click',e=>{
-    if(!e.detail && render)select(chosen==='mark'?'threads':'mark');
-  });
-}
-if(compare)for(const button of choices)button.addEventListener('click',()=>{
-  const next=button.dataset.scene;
-  if(next===chosen && view && kind!=='threads'){
-    const a=stage.getBoundingClientRect();
-    activate=[a.left+a.width*.485,a.top+(a.height-80)*.512];
-    request();
-  }else select(next);
+stage.setAttribute('role','button');
+stage.tabIndex=0;
+stage.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  e.preventDefault();
+  if(!e.repeat && render)select(chosen==='mark'?'threads':'mark');
+});
+// Assistive technology may dispatch a click without pointer events.
+stage.addEventListener('click',e=>{
+  if(!e.detail && render)select(chosen==='mark'?'threads':'mark');
 });
 stage.addEventListener('pointerdown',e=>{
-  if(e.target.closest('.morph')||e.button!==0||!e.isPrimary||!render)return;
+  if(e.button!==0||!e.isPrimary||!render)return;
   held=0;
   drag={x:e.clientX,y:e.clientY,id:e.pointerId,start:turn};
   stage.setPointerCapture(e.pointerId);
@@ -226,6 +196,8 @@ window.addEventListener('resize',resize);
 document.addEventListener('visibilitychange',()=>{last=0;request()});
 reduce.addEventListener('change',()=>{last=held=0;request()});
 new MutationObserver(request).observe(document.documentElement,{attributes:true,attributeFilter:['data-appearance']});
-new ResizeObserver(request).observe(hero);
-select(chosen,false);
+const sceneResize = new ResizeObserver(request);
+sceneResize.observe(hero);
+sceneResize.observe(stage);
+select(chosen);
 boot();

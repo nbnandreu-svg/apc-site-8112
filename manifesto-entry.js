@@ -1,9 +1,8 @@
-// The former scroll-only treatment is available with ?motion=classic.
 (() => {
   const section = document.querySelector('#manifesto');
   const stage = section?.querySelector('#manifestoStage');
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
-  if (!stage || new URLSearchParams(location.search).get('motion') === 'classic' ||
+  if (!stage ||
       !motion.matches || document.documentElement.classList.contains('role-return')) return;
 
   const clamp = value => Math.max(0, Math.min(1, value));

@@ -68,3 +68,4 @@ void main(){
  color=mix(color,threads,smoothstep(.35,1.,phase)*(1.-smoothstep(.01,.39,arrival)));
  gl_FragColor=vec4(color,a);
 }`;
+

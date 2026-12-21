@@ -15,7 +15,7 @@
   let timer;
 
   function playback() {
-    const action = paused ? 'Продолжить смену показателей' : 'Приостановить смену показателей';
+    const action = paused ? 'Продолжить смену слайдов' : 'Приостановить смену слайдов';
     if (toggle) {
       toggle.classList.toggle('paused', paused);
       toggle.setAttribute('aria-label', action);
@@ -41,7 +41,7 @@
     });
     timer = tracks[index].firstElementChild.animate(
       [{transform:'scaleX(0)'}, {transform:'scaleX(1)'}],
-      {duration:5000, fill:'forwards'}
+      {duration:Number(slides[index].dataset.duration) || 5000, fill:'forwards'}
     );
     timer.onfinish = e => { if (timer === e.target && !paused) show(index+1); };
     playback();

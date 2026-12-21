@@ -1,6 +1,12 @@
 (() => {
   "use strict";
 
+  // Keep the local review link to the former home banner working.
+  if (location.hash === "#cybersecurity" && document.getElementById("heroSection")) {
+    location.replace("about.html#cybersecurity");
+    return;
+  }
+
   const progressBar = document.getElementById("scrollProgressBar");
   const manifestoSection = document.getElementById("manifesto");
   const manifestoStage = document.getElementById("manifestoStage");
@@ -191,7 +197,7 @@
     "Системная интеграция": "Хотим связать складскую программу с 1С.",
     "Импортозамещение": "Ищем российскую замену программе складского учета.",
     "ИИ и работа с данными": "Хотим сравнивать версии договоров автоматически.",
-    "Кибербезопасность": "Нужно настроить доступ к данным для сотрудников филиалов.",
+    "Кибербезопасность": "Хотим проверить, как защищены системы на наших производственных площадках.",
     "Государственные системы": ROLE_CONFIG.gov.msgPh,
     "Партнерство": ROLE_CONFIG.partner.msgPh,
     "Другой вопрос": "С чем вам нужна помощь?"
@@ -204,15 +210,28 @@
       ? example[1] : topicExamples[topic] || ROLE_CONFIG[role].msgPh;
   }
   formIndustryInput?.addEventListener("change", updateExample);
-  formTopicInput?.addEventListener("change", updateExample);
+  // Only release an automatically chosen topic when switching to a general CTA.
+  let suggestedTopic = "";
+  formTopicInput?.addEventListener("change", () => {
+    suggestedTopic = "";
+    updateExample();
+  });
   document.addEventListener("click", (e) => {
-    const trigger = e.target.closest("[data-prefill]");
-    if (!trigger || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    const trigger = e.target.closest('[data-prefill], .mobile-cta, .inner-cta');
+    if (!trigger || !formTopicInput || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     if (trigger.dataset.industry) {
       document.querySelector('.role-tab[data-role="business"]').click();
       formIndustryInput.value = trigger.dataset.industry;
     }
-    selectTopic(trigger.dataset.prefill);
+    const topic = trigger.dataset.prefill;
+    if (topic && topic !== "Обсуждение проекта") {
+      selectTopic(topic);
+      suggestedTopic = formTopicInput.value === topic ? topic : "";
+    } else if (suggestedTopic && formTopicInput.value === suggestedTopic) {
+      const role = document.querySelector(".role-tab.is-active")?.dataset.role || "business";
+      selectTopic(ROLE_CONFIG[role].defaultTopic);
+      suggestedTopic = "";
+    }
     updateExample();
   });
 
@@ -401,7 +420,9 @@
   document.addEventListener("click", (e) => {
     const roleBtn = e.target.closest("[data-role-select]");
     if (roleBtn) {
-      const targetTab = document.querySelector(`.role-tab[data-role="${roleBtn.dataset.roleSelect}"]`);
+      const selVal = String(roleBtn.dataset.roleSelect || "");
+      const escVal = typeof CSS !== "undefined" && CSS.escape ? CSS.escape(selVal) : selVal.replace(/[^a-z0-9_-]/gi, "");
+      const targetTab = escVal ? document.querySelector(`.role-tab[data-role="${escVal}"]`) : null;
       if (targetTab) targetTab.click();
     }
   });
@@ -443,29 +464,169 @@
     });
   });
 
-  if (leadForm) {
-    leadForm.addEventListener("submit",event=>{
-      event.preventDefault();
-      const f=Object.fromEntries(new FormData(leadForm));
-      const tel=f.contact.trim();
-      const isMail=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(tel);
-      const isPhone=/^[+\d\s()\-]+$/.test(tel)&&/^\d{7,15}$/.test(tel.replace(/\D/g,''));
-      if(!f.name.trim()||!(isMail||isPhone)){
-        formStatus.textContent=!f.name.trim()?"Укажите имя.":"Укажите телефон с кодом или рабочую почту.";
-        formStatus.classList.add("is-error");
-        document.getElementById(!f.name.trim()?"leadName":"leadContact").focus();
+  // Вспомогательная работа с настройками cookie (152-ФЗ, баннер по образцу Тильды АПЦ)
+  const COOKIE_STORAGE_KEY = "apc_cookie_consent";
+  function readCookieConsent() {
+    try {
+      const raw = localStorage.getItem(COOKIE_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+  function syncUtmWithConsent(consent) {
+    try {
+      if (consent && consent.marketing === false && consent.analytics === false) {
+        ["apc_utm_source", "apc_utm_medium", "apc_utm_campaign"].forEach((k) => sessionStorage.removeItem(k));
         return;
       }
-      const body=[f.role,f.industry,f.topic,f.message,f.name,f.org,tel].filter(Boolean).join("\r\n");
-      formStatus.classList.remove("is-error");
-      formStatus.textContent="Если почтовая программа не открылась, напишите на sales@agropromcifra.ru. Текст остался в форме.";
-      location.href="mailto:sales@agropromcifra.ru?subject="+encodeURIComponent(f.topic || "Обсуждение проекта")+"&body="+encodeURIComponent(body);
+      const sp = new URLSearchParams(location.search);
+      ["utm_source", "utm_medium", "utm_campaign"].forEach((k) => {
+        const v = sp.get(k);
+        if (v) sessionStorage.setItem("apc_" + k, v.slice(0, 120));
+      });
+    } catch (_) {}
+  }
+  syncUtmWithConsent(readCookieConsent());
+
+  if (leadForm) {
+    const EMAIL_RE = /^[A-Za-z0-9А-Яа-яЁё!#$%&'*+/=?^_`{|}~-](?:[A-Za-z0-9А-Яа-яЁё.!#$%&'*+/=?^_`{|}~-]{0,62}[A-Za-z0-9А-Яа-яЁё!#$%&'*+/=?^_`{|}~-])?@[A-Za-z0-9А-Яа-яЁё](?:[A-Za-z0-9А-Яа-яЁё-]{0,61}[A-Za-z0-9А-Яа-яЁё])?(?:\.[A-Za-z0-9А-Яа-яЁё](?:[A-Za-z0-9А-Яа-яЁё-]{0,61}[A-Za-z0-9А-Яа-яЁё])?)*\.[A-Za-zА-Яа-яЁё]{2,24}$/;
+
+    const isValidEmail = (val) => {
+      const c = String(val || "").trim();
+      if (!c || c.length > 160 || c.includes("..")) return false;
+      return EMAIL_RE.test(c);
+    };
+
+    const isValidPhone = (val) => {
+      const c = String(val || "").trim();
+      if (!c || c.length > 40) return false;
+      if (!/^\+?[\d\s()\-]+$/.test(c)) return false;
+      if (c.split("(").length !== c.split(")").length) return false;
+      const digits = c.replace(/\D/g, "");
+      if (digits.length < 10 || digits.length > 15) return false;
+      if (new Set(digits.split("")).size < 3) return false;
+      if (c.startsWith("+7") || (!c.startsWith("+") && digits.length === 11 && (digits[0] === "7" || digits[0] === "8"))) {
+        return digits.length === 11 && "3489".includes(digits[1]);
+      }
+      if (!c.startsWith("+")) {
+        return digits.length === 10 && "3489".includes(digits[0]);
+      }
+      return true;
+    };
+
+    const nameInput = document.getElementById("leadName");
+    const contactInput = document.getElementById("leadContact");
+    const consentInput = document.getElementById("leadConsent");
+    const marketingInput = document.getElementById("leadConsentMarketing");
+    const touched = { name: false, contact: false, consent: false };
+
+    const setFieldError = (inputEl, wrapId, errId, msg, invalidCls = "is-invalid") => {
+      const wrap = document.getElementById(wrapId) || inputEl?.closest(".field, .form-consent-check");
+      const errEl = document.getElementById(errId);
+      if (wrap) wrap.classList.toggle(invalidCls, Boolean(msg));
+      if (inputEl) {
+        if (msg) inputEl.setAttribute("aria-invalid", "true");
+        else inputEl.removeAttribute("aria-invalid");
+      }
+      if (errEl) errEl.textContent = msg || "";
+    };
+
+    const validateNameField = () => {
+      const val = String(nameInput?.value || "").trim();
+      const msg = val ? "" : "Обязательное поле";
+      setFieldError(nameInput, "wrapLeadName", "errLeadName", msg, "is-invalid");
+      return !msg;
+    };
+
+    const validateContactField = () => {
+      const tel = String(contactInput?.value || "").trim();
+      let msg = "";
+      if (!tel) {
+        msg = "Обязательное поле";
+      } else if (!(isValidEmail(tel) || isValidPhone(tel))) {
+        msg = "Укажите корректный телефон с кодом (например, +7 999 123-45-67) или рабочую почту";
+      }
+      setFieldError(contactInput, "wrapLeadContact", "errLeadContact", msg, "is-invalid");
+      return !msg;
+    };
+
+    const validateConsentField = () => {
+      const ok = Boolean(consentInput && consentInput.checked);
+      const msg = ok ? "" : "Обязательное поле — отметьте согласие на обработку персональных данных";
+      setFieldError(consentInput, "wrapConsentPdn", "errLeadConsent", msg, "is-missing");
+      return ok;
+    };
+
+    nameInput?.addEventListener("blur", () => {
+      touched.name = true;
+      validateNameField();
     });
-    leadForm.addEventListener("input",()=>formStatus.textContent="");
+    nameInput?.addEventListener("input", () => {
+      if (touched.name || document.getElementById("wrapLeadName")?.classList.contains("is-invalid")) {
+        validateNameField();
+      }
+      if (formStatus) formStatus.textContent = "";
+    });
+
+    contactInput?.addEventListener("blur", () => {
+      touched.contact = true;
+      validateContactField();
+    });
+    contactInput?.addEventListener("input", () => {
+      if (touched.contact || document.getElementById("wrapLeadContact")?.classList.contains("is-invalid")) {
+        validateContactField();
+      }
+      if (formStatus) formStatus.textContent = "";
+    });
+
+    consentInput?.addEventListener("change", () => {
+      touched.consent = true;
+      validateConsentField();
+      if (formStatus) formStatus.textContent = "";
+    });
+
+    leadForm.addEventListener("submit", event => {
+      event.preventDefault();
+      touched.name = true;
+      touched.contact = true;
+      touched.consent = true;
+
+      const okName = validateNameField();
+      const okContact = validateContactField();
+      const okConsent = validateConsentField();
+
+      if (!okName || !okContact || !okConsent) {
+        const contactVal = String(contactInput?.value || "").trim();
+        if (okName && contactVal && !okContact) {
+          formStatus.textContent = "Проверьте формат телефона или электронной почты.";
+        } else {
+          formStatus.textContent = "Пожалуйста, заполните все обязательные поля.";
+        }
+        formStatus.classList.add("is-error");
+        const firstBad = !okName ? nameInput : (!okContact ? contactInput : consentInput);
+        firstBad?.focus();
+        return;
+      }
+
+      const f = Object.fromEntries(new FormData(leadForm));
+      const tel = String(f.contact || "").trim();
+
+      // This static copy opens a draft. Only the visitor can send the email.
+      const body = [
+        f.role, f.industry, f.topic, String(f.message || "").trim(),
+        String(f.name || "").trim(), String(f.org || "").trim(), tel,
+        "Согласие на обработку персональных данных дано.",
+        marketingInput?.checked ? "Согласие на получение рассылки дано." : ""
+      ].filter(Boolean).join("\r\n");
+      formStatus.classList.remove("is-error");
+      formStatus.textContent = "Отправьте письмо в почтовой программе. Если она не открылась, напишите на sales@agropromcifra.ru. Текст остался в форме.";
+      location.href = "mailto:sales@agropromcifra.ru?subject=" + encodeURIComponent(f.topic || "Обсуждение проекта") + "&body=" + encodeURIComponent(body);
+    });
   }
   // Contextual calls near the start of the page open the same form in a side panel.
   // Keeping the original node preserves edits, role selection and field validation.
-  const panelLinks = '.site-header .btn-header, .mobile-menu .mobile-cta, #heroSection a, #scale a, #industries a, .task-invite a';
+  const panelLinks = '.site-header .btn-header, .mobile-menu .mobile-cta, #heroSection a, #scale a, #industries a, .task-invite a, .press-inline-cta a[href$="#contact"]';
   const drawer = document.createElement('dialog');
   drawer.id = 'leadDrawer';
   drawer.setAttribute('aria-labelledby', 'leadDrawerTitle');
@@ -523,29 +684,149 @@
     });
   });
   window.addEventListener("keydown",ev=>{
-    if(ev.key==="Escape" && mobileMenu.classList.contains("is-open")){closeMobileMenu();burgerBtn.focus()}
+    if(ev.key==="Escape" && mobileMenu?.classList.contains("is-open")){closeMobileMenu();burgerBtn?.focus()}
   });
   const docBox=document.querySelector("#policy");
   function documentRoute(){
+    if(!docBox)return;
     const part=location.hash.slice(1);
     const target=[...docBox.querySelectorAll("article")].find(el=>el.dataset.doc===part);
     if(!target){if(docBox.open)docBox.close();return;}
     docBox.querySelectorAll("article").forEach(el=>el.hidden=el!==target);
     docBox.setAttribute("aria-label",target.querySelector("h2").textContent);
-    docBox.showModal();
+    if(!docBox.open)docBox.showModal();
     docBox.scrollTop=0;
   }
   function closeDoc(){
+    if(!docBox)return;
     if(history.state?.doc)history.back();
     else{history.replaceState(null,"",location.pathname+location.search);docBox.close()}
   }
-  document.querySelectorAll("a[data-policy]").forEach(link=>link.addEventListener("click",ev=>{
-    if(ev.ctrlKey||ev.metaKey||ev.shiftKey)return;
-    ev.preventDefault();history.pushState({doc:true},"",link.hash);documentRoute();
-  }));
-  docBox.querySelector("button").onclick=closeDoc;
-  docBox.oncancel=ev=>{ev.preventDefault();closeDoc()};
-  docBox.onclick=ev=>{if(ev.target===docBox)closeDoc()};
-  window.addEventListener("popstate",documentRoute);
-  documentRoute();
+  document.addEventListener("click",ev=>{
+    const link=ev.target.closest("a[data-policy]");
+    if(!link||ev.ctrlKey||ev.metaKey||ev.shiftKey)return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    history.pushState({doc:true},"",link.hash);
+    documentRoute();
+  });
+  if(docBox){
+    docBox.querySelector("button").onclick=closeDoc;
+    docBox.oncancel=ev=>{ev.preventDefault();ev.stopPropagation();closeDoc()};
+    docBox.onclick=ev=>{if(ev.target===docBox)closeDoc()};
+    window.addEventListener("popstate",documentRoute);
+    documentRoute();
+  }
+
+  /* --------------------------------------------------------------------------
+     11. COOKIE-БАННЕР И ПАРАМЕТРЫ COOKIE (ПО ОБРАЗЦУ ТИЛЬДОВСКОЙ ВЕРСИИ АПЦ)
+     -------------------------------------------------------------------------- */
+  (function initCookieBanner() {
+    if (document.getElementById("cookieBanner")) return;
+    const banner = document.createElement("aside");
+    banner.id = "cookieBanner";
+    banner.className = "cookie-banner";
+    banner.setAttribute("role", "region");
+    banner.setAttribute("aria-label", "Уведомление об использовании файлов cookie");
+    banner.hidden = true;
+    banner.innerHTML = `
+      <div class="cookie-view-main" id="cookieViewMain">
+        <div class="cookie-banner-title">Мы используем файлы cookie</div>
+        <p class="cookie-banner-text">Мы используем файлы cookie, чтобы сайт работал корректно, обеспечивать удобство навигации и анализировать использование сайта. Продолжая пользоваться сайтом, вы соглашаетесь с использованием файлов cookie.</p>
+        <p class="cookie-banner-links">Подробнее — в <a data-policy="" href="#cookies">Согласии на сбор данных с использованием файлов cookie</a> и <a data-policy="" href="#privacy">Политике обработки персональных данных</a>.</p>
+        <div class="cookie-banner-actions">
+          <button type="button" class="cookie-btn cookie-btn-accept" data-cookie-act="accept">Принять</button>
+          <button type="button" class="cookie-btn cookie-btn-reject" data-cookie-act="reject">Отказаться</button>
+          <button type="button" class="cookie-btn cookie-btn-prefs" data-cookie-act="prefs">Настроить cookie</button>
+        </div>
+      </div>
+      <div class="cookie-view-prefs" id="cookieViewPrefs" hidden>
+        <div class="cookie-banner-title">Параметры cookie</div>
+        <p class="cookie-banner-text">Файлы cookie, необходимые для корректной работы сайта, всегда включены. Другие файлы cookie можно настроить.</p>
+        <div class="cookie-prefs-list">
+          <label class="cookie-pref-item is-locked">
+            <span><strong>Основные файлы cookie</strong><small>Всегда включены</small></span>
+            <input type="checkbox" checked disabled>
+          </label>
+          <label class="cookie-pref-item">
+            <span><strong>Аналитические файлы cookie</strong><small>Статистика посещаемости и навигации</small></span>
+            <input type="checkbox" id="ckAnalytics">
+          </label>
+          <label class="cookie-pref-item">
+            <span><strong>Рекламные файлы cookie</strong><small>Учёт источников перехода</small></span>
+            <input type="checkbox" id="ckMarketing">
+          </label>
+        </div>
+        <div class="cookie-banner-actions">
+          <button type="button" class="cookie-btn cookie-btn-accept" data-cookie-act="save-prefs">Подтвердить</button>
+          <button type="button" class="cookie-btn cookie-btn-prefs" data-cookie-act="back">Назад</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(banner);
+
+    const viewMain = banner.querySelector("#cookieViewMain");
+    const viewPrefs = banner.querySelector("#cookieViewPrefs");
+    const ckAnalytics = banner.querySelector("#ckAnalytics");
+    const ckMarketing = banner.querySelector("#ckMarketing");
+
+    function saveChoice(analytics, marketing, mode) {
+      const payload = {
+        essential: true,
+        analytics: Boolean(analytics),
+        marketing: Boolean(marketing),
+        mode,
+        updated_at: new Date().toISOString()
+      };
+      try {
+        localStorage.setItem(COOKIE_STORAGE_KEY, JSON.stringify(payload));
+      } catch (_) {}
+      syncUtmWithConsent(payload);
+      banner.hidden = true;
+    }
+
+    function openBanner(inPrefsMode = false) {
+      const saved = readCookieConsent();
+      ckAnalytics.checked = saved ? Boolean(saved.analytics) : false;
+      ckMarketing.checked = saved ? Boolean(saved.marketing) : false;
+      viewMain.hidden = inPrefsMode;
+      viewPrefs.hidden = !inPrefsMode;
+      banner.hidden = false;
+    }
+
+    banner.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-cookie-act]");
+      if (!btn) return;
+      const act = btn.dataset.cookieAct;
+      if (act === "accept") saveChoice(true, true, "all");
+      else if (act === "reject") saveChoice(false, false, "essential");
+      else if (act === "prefs") {
+        viewMain.hidden = true;
+        viewPrefs.hidden = false;
+      } else if (act === "back") {
+        viewPrefs.hidden = true;
+        viewMain.hidden = false;
+      } else if (act === "save-prefs") {
+        saveChoice(ckAnalytics.checked, ckMarketing.checked, "custom");
+      }
+    });
+
+    // Кнопка «Настроить cookie» в подвале для повторного открытия параметров в любой момент
+    const footerLegal = document.querySelector(".footer-legal-links");
+    if (footerLegal && !footerLegal.querySelector("[data-open-cookie-prefs]")) {
+      const trig = document.createElement("button");
+      trig.type = "button";
+      trig.className = "footer-cookie-trigger";
+      trig.setAttribute("data-open-cookie-prefs", "");
+      trig.textContent = "Настроить cookie";
+      trig.addEventListener("click", () => openBanner(true));
+      const cookieDocLink = footerLegal.querySelector('a[href="#cookies"]');
+      if (cookieDocLink) cookieDocLink.after(trig);
+      else footerLegal.appendChild(trig);
+    }
+
+    if (!readCookieConsent()) {
+      openBanner(false);
+    }
+  })();
 })();

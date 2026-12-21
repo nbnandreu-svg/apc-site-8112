@@ -230,3 +230,13 @@ dialog[open] { animation:unfold .42s var(--flow) }
 }
 .services .task-invite a {color:var(--mint-deep); text-decoration:underline; text-underline-offset:.18em}
 .services .task-invite a:hover {color:inherit}
+
+#clients .logos {grid-template-columns:repeat(4,minmax(0,1fr))}
+#clients .logos img {max-width:230px}
+.edition #clients .logos img.client-emblem {filter:grayscale(1);height:clamp(68px,6.2vw,105px)}
+
+@media(max-width:730px) {
+  #clients .logos {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #clients .logos img {max-width:138px}
+  .edition #clients .logos img.client-emblem {height:56px}
+}

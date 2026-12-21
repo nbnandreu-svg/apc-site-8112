@@ -96,15 +96,15 @@
 .role-cue{color:var(--mint);width:1em;flex:none;transition:transform .32s var(--ease)}
 .manifesto-row:is(:hover,:focus-visible) .role-cue{transform:translateX(6px)}
 @media(min-width:901px){
- .manifesto-row-bottom .role-link{margin-left:auto}
+ .manifesto-section .manifesto-note{max-width:22em;text-wrap:pretty}
+ .manifesto-section .manifesto-row-bottom .manifesto-note{justify-self:start;text-align:left}
+ .manifesto-section .manifesto-word.is-outline{font-size:min(5.12vw,77px)}
  .manifesto-row{align-items:center}
- .roles-verbs .manifesto-word{font-size:clamp(3.3rem,8.8vw,8.8rem)}
 }
 @media(max-width:900px){
  .manifesto-row-bottom{align-items:flex-start}
  .manifesto-row .role-link{font-size:22px;margin-bottom:8px;gap:12px}
  .manifesto-inner{padding-block:64px}
- .roles-verbs .manifesto-word{font-size:15vw}
 }
 @media(prefers-reduced-motion:reduce){.role-cue{transition:none}}
 

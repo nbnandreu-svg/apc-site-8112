@@ -9,8 +9,7 @@
   const photo = block.querySelector('.bento-photo-wrap');
   if (frame.getBoundingClientRect().top < innerHeight * .8 && location.hash !== '#scale') return;
 
-  const choice = new URLSearchParams(location.search).get('entry');
-  const mode = ['slide','split'].includes(choice) ? choice : 'field';
+  const mode = 'field';
   const mobile = matchMedia('(max-width: 900px)');
   const startAt = {field: .39, slide: .17, split: .26};
   let resize, trigger;

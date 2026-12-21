@@ -281,6 +281,49 @@ body :is(section,div,article):not(#manifesto,#manifesto *){min-width:0}
 /* Original Yandex Constructor map. Keep the entire image and attribution visible. */
 .hq-layout .office-map {min-height:0;aspect-ratio:auto;align-self:center;background:#edf2f2;border-radius:4px}
 .office-location,.office-location picture {display:block}
-.office-location img {display:block;width:100%;height:auto;aspect-ratio:650/410}
+.office-location img {display:block;width:100%;height:auto;aspect-ratio:670/440}
 .office-map a:focus-visible {outline:3px solid #006f62;outline-offset:-3px}
-@media(max-width:520px){.office-location img{aspect-ratio:400/330}}
+
+/* 152-FZ lead form consent checkboxes, per-field validation & cookie banner */
+.req-star{color:#ff7b72;text-decoration:none;font-weight:600}
+.field-error{display:block;font-size:12.5px;line-height:1.35;color:#ff8e8e;margin-top:3px;font-weight:450}
+.field-error:empty{display:none}
+.field.is-invalid :is(input,textarea,select){border-color:#ff6b6b !important;box-shadow:0 0 0 1px rgba(255,107,107,.32)}
+.form-status.is-error{color:#ff8e8e}
+.form-consents-group{display:flex;flex-direction:column;gap:10px;margin:2px 0}
+.form-consent-check{display:flex;align-items:flex-start;gap:11px;margin:0;padding:8px 10px;border-radius:10px;border:1px solid transparent;font-size:13px;line-height:1.45;color:var(--ink-light-dim,#9db0ae);cursor:pointer;transition:border-color .18s,background-color .18s}
+.form-consent-check input[type="checkbox"]{flex:none;width:18px;height:18px;margin:2px 0 0;color-scheme:dark;accent-color:var(--mint,#2fd8c8);cursor:pointer}
+.form-consent-check a{color:#dff4f1;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.form-consent-check.is-missing{color:#ffb3ad;border-color:rgba(255,107,107,.65);background:rgba(255,90,90,.07)}
+.form-consent-check.is-missing input[type="checkbox"]{outline:2px solid #ff6b6b;outline-offset:1px}
+#leadDrawer .form-consent-check{color:#a8b8b6}
+#leadDrawer .form-consent-check a{color:#e6f6f4}
+#leadDrawer .form-consent-check.is-missing{color:#ffb3ad;border-color:rgba(255,107,107,.65);background:rgba(255,90,90,.08)}
+
+.footer-cookie-trigger{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:none;opacity:.88}
+.footer-cookie-trigger:hover{opacity:1;text-decoration:underline}
+
+.cookie-banner{position:fixed;right:20px;bottom:20px;z-index:95;width:min(460px,calc(100vw - 24px));padding:20px 22px;border-radius:18px;background:rgba(9,17,19,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.16);box-shadow:0 22px 54px rgba(0,0,0,.5);color:#eef7f6;font-family:var(--font-display,sans-serif)}
+.cookie-banner[hidden]{display:none !important}
+.cookie-banner-title{font-size:17px;font-weight:600;line-height:1.25;margin:0 0 8px;letter-spacing:-.01em;color:#fff}
+.cookie-banner-text{font-size:13px;line-height:1.48;margin:0 0 8px;color:#b7c7c5}
+.cookie-banner-links{font-size:12.5px;line-height:1.45;margin:0 0 14px;color:#9eb2b0}
+.cookie-banner-links a{color:#5eead4;text-decoration:underline;text-underline-offset:2px}
+.cookie-banner-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cookie-btn{appearance:none;border-radius:10px;padding:9px 15px;font:500 13px/1.2 var(--font-display,sans-serif);cursor:pointer;transition:background-color .16s,border-color .16s,color .16s}
+.cookie-btn-accept{background:#2fd8c8;color:#051415;border:1px solid #2fd8c8;font-weight:600}
+.cookie-btn-accept:hover{background:#5ce6d8;border-color:#5ce6d8}
+.cookie-btn-reject,.cookie-btn-prefs{background:rgba(255,255,255,.06);color:#e2efee;border:1px solid rgba(255,255,255,.2)}
+.cookie-btn-reject:hover,.cookie-btn-prefs:hover{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.34)}
+.cookie-prefs-list{display:flex;flex-direction:column;gap:8px;margin:10px 0 14px}
+.cookie-pref-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);cursor:pointer}
+.cookie-pref-item.is-locked{cursor:default;opacity:.85}
+.cookie-pref-item span{display:flex;flex-direction:column;gap:2px}
+.cookie-pref-item strong{font-size:13px;font-weight:500;color:#f0f8f7}
+.cookie-pref-item small{font-size:11.5px;color:#95aaa8}
+.cookie-pref-item input[type="checkbox"]{width:18px;height:18px;accent-color:#2fd8c8;cursor:pointer}
+@media(max-width:560px){
+  .cookie-banner{right:12px;left:12px;bottom:12px;width:auto;padding:16px}
+  .cookie-banner-actions .cookie-btn{flex:1 1 auto;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){}

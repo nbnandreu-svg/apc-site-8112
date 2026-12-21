@@ -249,3 +249,37 @@ html[data-appearance=light] {
 @media(min-width:751px) and (max-width:980px) {
   [data-appearance=light] .press-lead .press-photo:after {background:linear-gradient(90deg,var(--tint),#edf5f2ed 36%,transparent)}
 }
+[data-appearance=light] .press-search-wrap input,
+[data-appearance=light] .press-more-btn {color:var(--ink-light);background:#fff;border-color:var(--line-strong)}
+[data-appearance=light] .press-metric-card,
+[data-appearance=light] .press-quote,
+[data-appearance=light] .press-doc-card,
+[data-appearance=light] .press-inline-cta {background:var(--tint);border-color:var(--line-strong)}
+[data-appearance=light] .press-quote p,
+[data-appearance=light] .press-quote footer strong,
+[data-appearance=light] .press-doc-title,
+[data-appearance=light] .press-inline-cta strong {color:var(--ink-light) !important}
+[data-appearance=light] .press-tag-chip:hover,
+[data-appearance=light] .press-tag-chip[aria-current] {background:#007d7014}
+[data-appearance=light] .press-more-btn:hover {background:#e2f4ef}
+[data-appearance=light] :is(#contact,#leadDrawer) .req-star {color:#b42318}
+[data-appearance=light] :is(#contact,#leadDrawer) .field-error {color:#b42318}
+[data-appearance=light] :is(#contact,#leadDrawer) .field.is-invalid :is(input,textarea,select) {border-color:#c92a2a !important;box-shadow:0 0 0 1px rgba(201,42,42,.2)}
+[data-appearance=light] :is(#contact,#leadDrawer) .form-consent-check {color:var(--ink-light-muted)}
+[data-appearance=light] :is(#contact,#leadDrawer) .form-consent-check a {color:var(--mint-deep)}
+[data-appearance=light] :is(#contact,#leadDrawer) .form-consent-check.is-missing {color:#a02f1d;border-color:rgba(180,35,24,.48);background:rgba(180,35,24,.05)}
+[data-appearance=light] :is(#contact,#leadDrawer) .form-consent-check.is-missing input[type="checkbox"] {outline-color:#c92a2a}
+[data-appearance=light] :is(#contact,#leadDrawer) .form-consent-check input[type="checkbox"] {color-scheme:light;accent-color:var(--mint-deep)}
+[data-appearance=light] .cookie-banner {background:rgba(255,255,255,.98);color:#102220;border-color:rgba(10,46,42,.16);box-shadow:0 18px 46px rgba(9,32,29,.14)}
+[data-appearance=light] .cookie-banner-title {color:#0b1c1a}
+[data-appearance=light] .cookie-banner-text {color:#314946}
+[data-appearance=light] .cookie-banner-links {color:#46605d}
+[data-appearance=light] .cookie-banner-links a {color:var(--mint-deep,#007265)}
+[data-appearance=light] .cookie-btn-accept {background:#057164;border-color:#057164;color:#fff}
+[data-appearance=light] .cookie-btn-accept:hover {background:#045c51;border-color:#045c51}
+[data-appearance=light] .cookie-btn-reject,[data-appearance=light] .cookie-btn-prefs {background:#f2f7f6;color:#142b29;border-color:rgba(10,46,42,.2)}
+[data-appearance=light] .cookie-btn-reject:hover,[data-appearance=light] .cookie-btn-prefs:hover {background:#e3efed}
+[data-appearance=light] .cookie-pref-item {background:#f5faf9;border-color:rgba(10,46,42,.12)}
+[data-appearance=light] .cookie-pref-item strong {color:#0f2220}
+[data-appearance=light] .cookie-pref-item small {color:#526b68}
+[data-appearance=light] .cookie-pref-item input[type="checkbox"] {accent-color:#057164}
