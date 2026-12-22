@@ -1,5 +1,11 @@
 <!doctype html>
 <html lang="ru"><head>
+<script>
+  // Pages resolves /about to about.html before checking the legacy directory.
+  if (location.pathname.endsWith("/about")) {
+    location.replace(location.pathname + "/" + location.search + location.hash);
+  }
+</script>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>О компании | Агропромцифра</title>
 <meta name="description" content="Агропромцифра разрабатывает ИТ-системы для агробизнеса и Минсельхоза России. Миссия, учредители и проекты компании.">
