@@ -181,3 +181,8 @@
 @media(max-width:750px) {
   .press-doc-card,.press-inline-cta {flex-direction:column;align-items:flex-start}
 }
+
+.press-story .archive-text .press-head {grid-column:1/-1;width:min(860px,100%);justify-self:center}
+.archive-text .press-prose {width:min(860px,100%);overflow-wrap:anywhere}
+.press-story .press-head h1 {overflow-wrap:anywhere}
+.press-page #contact, .press-page #n-1cbea33f-df5a-4df7-a102-ad2a32c738d0 {scroll-margin-top:110px}

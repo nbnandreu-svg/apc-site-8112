@@ -11,6 +11,8 @@
   const emptyMsg = document.querySelector('#pressEmptyMsg');
   const back = document.querySelector('[data-return]');
 
+  const scriptUrl = document.currentScript.src;
+  const originals = new Map(items.map(item => [item, item.href]));
   const PAGE_SIZE = 12;
   let visibleLimit = PAGE_SIZE;
 
@@ -20,7 +22,8 @@
   const monthKey = () => getParam('month');
 
   function makeURL(path, topic, month) {
-    const url = new URL(path, location.href);
+    const url = new URL(path, scriptUrl);
+    url.search = "";
     if (topic && topic !== 'all') url.searchParams.set('topic', topic);
     if (month) url.searchParams.set('month', month);
 
@@ -35,7 +38,7 @@
     const month = timeEl ? timeEl.dateTime.slice(0, 7) : '';
     if (validTopic || month === monthKey()) {
       back.href = makeURL(
-        'media.html',
+        'news',
         validTopic ? topicKey() : null,
         month === monthKey() ? month : null
       );
@@ -85,7 +88,7 @@
     links.forEach((a) => {
       if (a === activeTopicLink) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
-      a.href = makeURL('media.html', a.dataset.topic, matches(a.dataset.topic, month, q) ? month : '');
+      a.href = makeURL('news', a.dataset.topic, matches(a.dataset.topic, month, q) ? month : '');
     });
 
 
@@ -106,7 +109,7 @@
       }
       item.hidden = false;
       shownCount += 1;
-      item.href = makeURL('news-' + item.id + '.html', topic, month);
+      item.href = makeURL(originals.get(item), topic, month);
       if (shownCount === 1) {
         item.classList.add('press-lead');
         const img = item.querySelector('img');
@@ -168,7 +171,7 @@
 
 
   if (periods) {
-    periods.addEventListener('change', () => go(makeURL('media.html', topicKey(), periods.value)));
+    periods.addEventListener('change', () => go(makeURL('news', topicKey(), periods.value)));
   }
 
   if (searchInput) {

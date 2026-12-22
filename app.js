@@ -241,8 +241,8 @@
   const burgerBtn = document.getElementById("burgerBtn");
   const mobileMenu = document.getElementById("mobileMenu");
   const desktop = matchMedia("(min-width:901px)");
-  const aboutLink = header?.querySelector('.main-nav a[href="about.html"]');
-  const mobileAbout = mobileMenu?.querySelector('a[href="about.html"]');
+  const aboutLink = header?.querySelector('.main-nav a[href$="about.html"]');
+  const mobileAbout = mobileMenu?.querySelector('a[href$="about.html"]');
 
   if (aboutLink) {
     const company = document.createElement("div");
@@ -268,7 +268,7 @@
     ];
     for (const [href, label] of pages) {
       const link = document.createElement("a");
-      link.href = href;
+      link.href = new URL(href, document.querySelector('script[src*="app.js"]').src).href;
       link.textContent = label;
       const current = link.pathname === location.pathname;
       const inSection = href === "expertise.html" && location.pathname.endsWith("/expertise-sowing.html");
@@ -643,6 +643,7 @@
     drawer.querySelector('h2').textContent = link.dataset.industry || link.closest('.task-invite') ? 'Обсудить задачу' : 'Обсудить проект';
     leadForm.before(marker);
     drawer.firstElementChild.append(leadForm);
+    if (link.dataset.roleSelect === 'partner') leadForm.querySelector('[data-role="partner"]')?.click();
     drawer.showModal();
     drawer.scrollTop = 0;
     dismiss.focus({preventScroll:true});
@@ -686,6 +687,20 @@
   window.addEventListener("keydown",ev=>{
     if(ev.key==="Escape" && mobileMenu?.classList.contains("is-open")){closeMobileMenu();burgerBtn?.focus()}
   });
+  // Старый адрес формы в Craftum открывает тот же диалог, что кнопка услуги.
+  const serviceAction = document.getElementById("n-1cbea33f-df5a-4df7-a102-ad2a32c738d0")
+    || document.querySelector('.press-inline-cta a[href="#contact"]');
+  if (serviceAction && leadForm) {
+    const followAction = () => {
+      if ((serviceAction.id && location.hash === "#" + serviceAction.id) || location.hash === "#contact") {
+        showLead(serviceAction);
+      } else if (opener === serviceAction) {
+        hideLead();
+      }
+    };
+    window.addEventListener("hashchange", followAction);
+    followAction();
+  }
   const docBox=document.querySelector("#policy");
   function documentRoute(){
     if(!docBox)return;
