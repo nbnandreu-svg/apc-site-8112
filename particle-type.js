@@ -16,7 +16,7 @@ export function readPixels(rect, frame, paint, dots) {
   for (let i=3;i<rgba.length;i+=4) {
     if (rgba[i]<78) continue;
     const k=i>>2;
-    dots.push({x:rect.left+(k%width+.5)/scale, y:rect.top-frame+((k/width|0)+.5)/scale});
+    dots.push({x:rect.left+(k%width+.5)/scale, y:rect.top-frame+(Math.trunc(k / width)+.5)/scale});
   }
 }
 

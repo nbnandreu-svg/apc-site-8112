@@ -241,8 +241,8 @@
   const burgerBtn = document.getElementById("burgerBtn");
   const mobileMenu = document.getElementById("mobileMenu");
   const desktop = matchMedia("(min-width:901px)");
-  const aboutLink = header?.querySelector('.main-nav a[href$="about.html"]');
-  const mobileAbout = mobileMenu?.querySelector('a[href$="about.html"]');
+  const aboutLink = header?.querySelector('.main-nav a:is([href="about.html"],[href="../about.html"],[href="../../about.html"])');
+  const mobileAbout = mobileMenu?.querySelector('a:is([href="about.html"],[href="../about.html"],[href="../../about.html"])');
 
   if (aboutLink) {
     const company = document.createElement("div");

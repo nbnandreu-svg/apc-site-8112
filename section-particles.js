@@ -345,5 +345,7 @@ if(buffer && 'fontBoundingBoxAscent' in buffer.measureText('A')) {
       }
     }
   });
-  document.fonts.ready.then(wake);
+  document.fonts.ready.then(wake).catch(() => {
+    console.error("Не удалось обновить отображение после загрузки шрифтов");
+  });
 }

@@ -24,7 +24,7 @@
     } else {
       const ratio = Math.max(width / image.naturalWidth, height / image.naturalHeight);
       const w = image.naturalWidth * ratio, h = image.naturalHeight * ratio;
-      const [x, y] = getComputedStyle(image).objectPosition.split(' ').map(parseFloat);
+      const [x, y] = getComputedStyle(image).objectPosition.split(' ').map(value => Number.parseFloat(value));
       ctx.drawImage(image, (width - w) * x / 100, (height - h) * y / 100, w, h);
     }
     return surface;

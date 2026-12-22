@@ -12,7 +12,7 @@
   const back = document.querySelector('[data-return]');
 
   const scriptUrl = document.currentScript.src;
-  const originals = new Map(items.map(item => [item, item.href]));
+  const originals = new Map(items.map(item => [item, new URL(item.getAttribute("href"), document.baseURI).href]));
   const PAGE_SIZE = 12;
   let visibleLimit = PAGE_SIZE;
 

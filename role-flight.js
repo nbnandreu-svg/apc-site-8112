@@ -165,7 +165,9 @@ export function createFlight(source, request) {
   window.addEventListener('resize',reset);
   window.addEventListener('pagehide',reset);
   reduce.addEventListener('change',reset);
-  document.fonts.ready.then(reset);
+  document.fonts.ready.then(reset).catch(() => {
+    console.error("Не удалось обновить отображение после загрузки шрифтов");
+  });
   title = findTitle();
   return {begin,draw,flush,reset};
 }
